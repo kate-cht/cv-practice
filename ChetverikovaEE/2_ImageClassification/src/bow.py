@@ -194,7 +194,7 @@ class BagOfWords:
 
     @classmethod
     def load_model(cls, path) -> "BagOfWords":
-        """Загрузить модель из файла, созданного save_model (экстрактор воссоздаётся автоматически).
+        """Загрузить модель из файла, созданного save_model.
 
         :raises FileNotFoundError: если файла модели нет
         :raises ValueError: если файл не является моделью этого проекта

@@ -31,13 +31,20 @@ def create_data_loader(args) -> DataLoader:
 
 def create_extractor(args) -> FeatureExtractor:
     """Создать извлекатель признаков по аргументам командной строки (--extractor)."""
+    feature_layer = getattr(args, "feature_layer", None)
     if args.extractor in CLASSICAL_EXTRACTORS:
+        if feature_layer:
+            raise ValueError(
+                f"Аргумент --feature-layer применим только к нейросетевым экстракторам "
+                f"(resnet18, mobilenetv2, mobileclip2_b), а выбран '{args.extractor}'"
+            )
         return FeatureExtractor.create(args.extractor, min_side=args.min_side)
     return FeatureExtractor.create(
         args.extractor,
         input_size=args.cnn_size,
         pretrained=not args.no_pretrained,
         device=args.device,
+        feature_layer=feature_layer,
     )
 
 

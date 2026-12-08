@@ -21,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # --- общие аргументы всех режимов ---
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--extractor", choices=("sift", "orb", "resnet18", "mobilenetv2"),
+    common.add_argument("--extractor", choices=("sift", "orb", "resnet18", "mobilenetv2", "mobileclip2_b"),
                         default="sift",
                         help="метод извлечения признаков (в режимах test/predict параметры берутся из файла модели)")
     common.add_argument("--dataset", default="folder",
@@ -40,11 +40,16 @@ def build_parser() -> argparse.ArgumentParser:
                         help="увеличивать изображение, если меньшая сторона меньше этого значения, "
                              "перед классическим детектором (0 — не увеличивать; полезно для мелких изображений)")
     common.add_argument("--cnn-size", type=int, default=224,
-                        help="размер входного изображения нейросети (для экстракторов resnet18/mobilenetv2)")
+                        help="размер входного изображения нейросети (для экстракторов resnet18/mobilenetv2/mobileclip2_b)")
+    common.add_argument("--feature-layer", default=None,
+                        help="имя слоя нейросети, с которого снимаются карты признаков, например "
+                             "'layer3' для resnet18, 'features.8' для mobilenetv2, 'blocks.9' для mobileclip2_b "
+                             "(по умолчанию — слой, заданный экстрактором; для классических экстракторов не применяется)")
     common.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto",
                         help="устройство для нейросетевого экстрактора")
     common.add_argument("--no-pretrained", action="store_true",
-                        help="не загружать предобученные ImageNet-веса нейросети (работа без интернета)")
+                        help="не загружать предобученные веса нейросети (ImageNet для resnet18/mobilenetv2, "
+                             "MobileCLIP2-B для mobileclip2_b; работа без интернета)")
     common.add_argument("--seed", type=int, default=42, help="зерно генератора случайных чисел")
     common.add_argument("--log-level", choices=("DEBUG", "INFO", "WARNING", "ERROR"), default="INFO",
                         help="уровень логирования")
